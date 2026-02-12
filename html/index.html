@@ -76,6 +76,14 @@
                         </a>
                     </li>
                     <li>
+                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium" data-view="registro-clientes">
+                            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                            </svg>
+                            <span>Registro Clientes</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium" data-view="clientes">
                             <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
@@ -107,7 +115,7 @@
             <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-30">
                 <div class="flex items-center justify-between px-8 py-4">
                     <div>
-                        <h2 id="page-title" class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                        <h2 id="page-title" class="text-2xl font-bold text-gray-800">Dashboard 9:17</h2>
                         <p id="page-subtitle" class="text-sm text-gray-500 mt-1">Vista general del sistema</p>
                     </div>
                     <div class="flex items-center gap-4">
@@ -156,7 +164,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                                 </svg>
                             </div>
-                            <p class="text-3xl font-bold text-gray-900">0</p>
+                            <p id="dashboard-clientes-count" class="text-3xl font-bold text-gray-900">0</p>
                             <p class="text-xs text-gray-500 mt-2">⬆ +0 nuevos este mes</p>
                         </div>
 
@@ -425,18 +433,195 @@
                     </div>
                 </div>
 
+                <!-- Vista Registro Clientes -->
+                <div id="view-registro-clientes" class="view-container">
+                    <div class="max-w-5xl mx-auto">
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                            <div class="flex items-start gap-4">
+                                <span class="inline-flex items-center justify-center p-3 bg-blue-100 rounded-full flex-shrink-0">
+                                    <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Registro de Clientes / Pacientes</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Completa la información para registrar un nuevo cliente/paciente.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="registro-clientes-alert" class="hidden mb-6 rounded-lg border p-4"></div>
+
+                        <form id="registro-clientes-form" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="rc-full-name" class="block text-sm font-medium text-gray-700 mb-1">Nombre completo <span class="text-red-600">*</span></label>
+                                    <input id="rc-full-name" name="full_name" type="text" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nombre y apellidos" />
+                                    <p id="rc-error-full-name" class="mt-1 text-xs text-red-600 hidden"></p>
+                                </div>
+
+                                <div>
+                                    <label for="rc-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                    <input id="rc-email" name="email" type="email" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="correo@dominio.com" />
+                                    <p id="rc-error-email" class="mt-1 text-xs text-red-600 hidden"></p>
+                                </div>
+
+                                <div>
+                                    <label for="rc-tax-id" class="block text-sm font-medium text-gray-700 mb-1">NIT / Cédula <span class="text-red-600">*</span></label>
+                                    <input id="rc-tax-id" name="tax_id" type="text" inputmode="numeric" maxlength="10" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Solo números (máximo 10)" />
+                                    <p id="rc-error-tax-id" class="mt-1 text-xs text-red-600 hidden"></p>
+                                </div>
+
+                                <div>
+                                    <span class="block text-sm font-medium text-gray-700 mb-1">Tipo de usuario <span class="text-red-600">*</span></span>
+                                    <div class="flex items-center gap-6 rounded-lg border border-gray-300 px-3 py-2">
+                                        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                                            <input type="radio" name="user_type" value="empresa" class="text-primary" required />
+                                            <span>Empresa</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                                            <input type="radio" name="user_type" value="individual" class="text-primary" required />
+                                            <span>Individual</span>
+                                        </label>
+                                    </div>
+                                    <p id="rc-error-user-type" class="mt-1 text-xs text-red-600 hidden"></p>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <h4 class="text-sm font-semibold text-gray-800 mb-4">Información clínica / estancia</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="rc-admission-date" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Ingreso (Admission_Date) <span class="text-red-600">*</span></label>
+                                        <input id="rc-admission-date" name="admission_date" type="date" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                                        <p id="rc-error-admission-date" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="rc-discharge-date" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Alta (Discharge_Date)</label>
+                                        <input id="rc-discharge-date" name="discharge_date" type="date" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                                        <p id="rc-error-discharge-date" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="rc-primary-diagnosis" class="block text-sm font-medium text-gray-700 mb-1">Diagnóstico Principal (Primary_Diagnosis)</label>
+                                        <input id="rc-primary-diagnosis" name="primary_diagnosis" type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ej: Neumonía" />
+                                        <p id="rc-error-primary-diagnosis" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="rc-procedure" class="block text-sm font-medium text-gray-700 mb-1">Procedimiento Realizado (Procedure_Performed)</label>
+                                        <input id="rc-procedure" name="procedure_performed" type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ej: Cirugía / Terapia" />
+                                        <p id="rc-error-procedure" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="rc-room-type" class="block text-sm font-medium text-gray-700 mb-1">Tipo de Habitación (Room_Type)</label>
+                                        <select id="rc-room-type" name="room_type" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary">
+                                            <option value="">Selecciona...</option>
+                                            <option value="General Ward">General Ward</option>
+                                            <option value="ICU">ICU</option>
+                                        </select>
+                                        <p id="rc-error-room-type" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="rc-bed-days" class="block text-sm font-medium text-gray-700 mb-1">Número de Días de Cama (Bed_Days)</label>
+                                        <input id="rc-bed-days" name="bed_days" type="number" min="0" step="1" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="0" />
+                                        <p id="rc-error-bed-days" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <h4 class="text-sm font-semibold text-gray-800 mb-4">Recursos</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="rc-supplies" class="block text-sm font-medium text-gray-700 mb-1">Insumos Utilizados (Supplies_Used)</label>
+                                        <textarea id="rc-supplies" name="supplies_used" rows="3" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Lista o descripción"></textarea>
+                                        <p id="rc-error-supplies" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="rc-equipment" class="block text-sm font-medium text-gray-700 mb-1">Equipo Utilizado (Equipment_Used)</label>
+                                        <textarea id="rc-equipment" name="equipment_used" rows="3" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Equipo, dispositivos, etc."></textarea>
+                                        <p id="rc-error-equipment" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Personal Necesitado (Staff_Needed)</label>
+                                        <div id="rc-staff-rows" class="space-y-3"></div>
+                                        <button id="rc-add-staff" type="button" class="mt-3 px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">Agregar personal</button>
+                                        <p class="mt-1 text-xs text-gray-500">Puedes agregar varias filas y repetir la misma categoría con diferentes cantidades.</p>
+                                        <p id="rc-error-staff" class="mt-1 text-xs text-red-600 hidden"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 flex items-center justify-end gap-3">
+                                <input id="rc-import-file" type="file" accept=".csv,text/csv" class="hidden" />
+                                <button id="rc-import-btn" type="button" class="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                                    Importar Excel (.csv)
+                                </button>
+                                <button type="submit" class="bg-primary text-white px-6 py-2 rounded-lg text-sm font-medium hover:opacity-95 transition">
+                                    Registrar Cliente
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="registro-cliente-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+                    <div class="bg-white w-full max-w-md rounded-xl shadow-lg border border-gray-200 p-6">
+                        <h4 id="registro-cliente-modal-title" class="text-lg font-semibold text-gray-900 mb-2">Registro exitoso</h4>
+                        <p id="registro-cliente-modal-message" class="text-sm text-gray-600 mb-6 whitespace-pre-line">El cliente ha sido registrado correctamente.</p>
+                        <div class="flex justify-end">
+                            <button id="registro-cliente-modal-close" type="button" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:opacity-95 transition">Entendido</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="registro-import-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+                    <div class="bg-white w-full max-w-md rounded-xl shadow-lg border border-gray-200 p-6">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-2">Importando registros</h4>
+                        <p id="registro-import-message" class="text-sm text-gray-600 mb-4">Preparando importación...</p>
+                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                            <div id="registro-import-progress" class="h-full bg-primary transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Vista Clientes (Original) -->
                 <div id="view-clientes" class="view-container">
                     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Gestión de Clientes</h3>
-                        <div class="h-96 flex items-center justify-center bg-gray-50 rounded border-2 border-dashed border-gray-300">
-                            <div class="text-center">
-                                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                </svg>
-                                <p class="text-gray-600 font-medium">Módulo de Clientes</p>
-                                <p class="text-gray-400 text-sm mt-2">El contenido se agregará próximamente</p>
-                            </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Listado de Clientes Registrados</h3>
+                            <button id="clientes-refresh" type="button" class="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">Actualizar</button>
+                        </div>
+
+                        <div id="clientes-table-status" class="hidden mb-4 rounded-lg border p-3 text-sm"></div>
+
+                        <div class="overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-200 bg-gray-50">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">ID</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Nombre</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Tipo Usuario</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">NIT/Cédula</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Ingreso</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Alta</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Habitación</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Días Cama</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-600">Personal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientes-table-body">
+                                    <tr>
+                                        <td colspan="9" class="py-8 px-4 text-center text-gray-500">Cargando registros...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -448,6 +633,7 @@
     <!-- Scripts -->
     <script src="../js/navigation.js"></script>
     <script src="../js/roles.js"></script>
+    <script src="../js/registro-clientes.js"></script>
 
 </body>
 </html>

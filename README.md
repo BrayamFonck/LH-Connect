@@ -81,6 +81,19 @@ npx http-server -p 8000
 # http://localhost:8000/html/index.html
 ```
 
+### Opción 3: Servidor con guardado en `data/usuarios.db`
+Para registrar clientes y escribir en la base de datos `data/usuarios.db`, usa el servidor API incluido:
+
+```bash
+cd LH-Connect
+python server.py
+
+# Luego abre:
+# http://localhost:8755/html/index.html
+```
+
+Con `python -m http.server` el formulario funciona, pero el guardado persistente en archivo no está disponible (solo fallback local).
+
 ## 🎯 Cómo Usar el Sistema de Roles
 
 1. **Seleccionar Rol**: Usa el selector "MODO DE VISTA" en el sidebar
@@ -92,7 +105,7 @@ npx http-server -p 8000
 
 | Rol | Vistas Disponibles |
 |-----|-------------------|
-| General | Dashboard, Inventario, Clientes |
+| General | Dashboard, Inventario, Registro de Clientes, Clientes |
 | Marketing | Vista Marketing |
 | Bodega | Vista Bodega |
 | Gerencia | Vista Gerencia |

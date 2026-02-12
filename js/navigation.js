@@ -15,12 +15,16 @@ class NavigationManager {
         // Configuración de vistas
         this.viewConfig = {
             dashboard: {
-                title: 'Dashboard',
+                title: 'Dashboard 9:14',
                 subtitle: 'Vista general del sistema'
             },
             inventario: {
                 title: 'Inventario',
                 subtitle: 'Gestión y control de productos'
+            },
+            'registro-clientes': {
+                title: 'Registro de Clientes',
+                subtitle: 'Ingreso de nuevos clientes al sistema'
             },
             clientes: {
                 title: 'Clientes',
@@ -101,8 +105,9 @@ class NavigationManager {
 
         // Actualizar título y subtítulo
         if (this.viewConfig[viewName]) {
-            this.pageTitle.textContent = this.viewConfig[viewName].title;
-            this.pageSubtitle.textContent = this.viewConfig[viewName].subtitle;
+            // COMENTA ESTAS DOS LÍNEAS CON //
+            // this.pageTitle.textContent = this.viewConfig[viewName].title;
+            // this.pageSubtitle.textContent = this.viewConfig[viewName].subtitle;
         }
 
         // Guardar vista actual

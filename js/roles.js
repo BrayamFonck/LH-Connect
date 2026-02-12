@@ -19,7 +19,8 @@ class RoleManager {
                 description: 'Acceso completo',
                 avatar: 'LH',
                 color: '#2563eb',
-                views: ['dashboard', 'inventario', 'clientes'],
+                //  Agregar 'registro-clientes' para que no “desaparezca” por permisos
+                views: ['dashboard', 'inventario', 'registro-clientes', 'clientes'],
                 defaultView: 'dashboard'
             },
             marketing: {
@@ -98,9 +99,15 @@ class RoleManager {
         // Filtrar menú de navegación según permisos del rol
         this.filterNavigation(role.views);
 
-        // Cambiar a la vista por defecto del rol
+        // ✅ NO pisar la vista actual si ya está permitida
         if (window.navigationManager) {
-            window.navigationManager.switchView(role.defaultView);
+            const currentView =
+                (typeof window.navigationManager.getCurrentView === 'function'
+                    ? window.navigationManager.getCurrentView()
+                    : role.defaultView);
+
+            const nextView = role.views.includes(currentView) ? currentView : role.defaultView;
+            window.navigationManager.switchView(nextView);
         }
 
         // Guardar rol actual
