@@ -72,6 +72,27 @@
         el.textContent = String(safeCount);
     }
 
+    function formatNumberEs(value) {
+        return Number(value || 0).toLocaleString('es-CO', {
+            maximumFractionDigits: 0
+        });
+    }
+
+    function setDashboardTotalVentas(records) {
+        const el = $('dashboard-total-ventas');
+        if (!el) return;
+
+        const totalRaw = (Array.isArray(records) ? records : []).reduce((acc, item) => {
+            const stock = Number(item.Current_Stock || 0);
+            const unitCost = Number(item.Unit_Cost || 0);
+            return acc + (Number.isFinite(stock) && Number.isFinite(unitCost) ? stock * unitCost : 0);
+        }, 0);
+
+        const rounded = Math.round(totalRaw);
+        const simplified = rounded >= 1000 && rounded % 1000 === 0 ? Math.trunc(rounded / 1000) : rounded;
+        el.textContent = `$${formatNumberEs(simplified)}`;
+    }
+
     function renderInventarioRows(records) {
         const body = $('inventario-table-body');
         if (!body) return;
@@ -144,7 +165,8 @@
         });
 
         renderInventarioRows(state.filteredRecords);
-        renderDashboardCharts(state.filteredRecords);
+        renderDashboardCharts(state.allRecords);
+        setDashboardTotalVentas(state.allRecords);
     }
 
     function refreshTypeFilterOptions(records) {
@@ -223,6 +245,7 @@
             renderInventarioRows([]);
             setDashboardInventarioCount(0);
             renderDashboardCharts([]);
+            setDashboardTotalVentas([]);
             setInventarioStatus('error', 'No se pudo actualizar inventario. Verifica que estés ejecutando: python server.py');
         }
     }
