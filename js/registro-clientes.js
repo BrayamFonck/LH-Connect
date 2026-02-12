@@ -37,8 +37,22 @@
         'personal administrativo asistencial'
     ];
 
+    const clientesState = {
+        allRecords: [],
+        filteredRecords: []
+    };
+
     function $(id) {
         return document.getElementById(id);
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function setFieldError(inputEl, errorEl, message) {
@@ -240,7 +254,7 @@
         if (!Array.isArray(records) || records.length === 0) {
             body.innerHTML = `
                 <tr>
-                    <td colspan="9" class="py-8 px-4 text-center text-gray-500">No hay clientes registrados.</td>
+                    <td colspan="10" class="py-8 px-4 text-center text-gray-500">No hay clientes registrados.</td>
                 </tr>
             `;
             return;
@@ -258,14 +272,20 @@
                 return `
                     <tr class="border-b border-gray-100 align-top">
                         <td class="py-3 px-4 text-gray-700">${item.ID_Paciente || ''}</td>
-                        <td class="py-3 px-4 text-gray-900 font-medium">${item.Nombre_Completo || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${item.Tipo_Usuario || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${item.NIT_Cedula || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${item.Fecha_Ingreso || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${item.Fecha_Alta || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${item.Tipo_Habitacion || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${item.Dias_Cama || ''}</td>
-                        <td class="py-3 px-4 text-gray-700">${staffList}</td>
+                        <td class="py-3 px-4 text-gray-900 font-medium">${escapeHtml(item.Nombre_Completo)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(item.Tipo_Usuario)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(item.NIT_Cedula)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(item.Fecha_Ingreso)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(item.Fecha_Alta)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(item.Tipo_Habitacion)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(item.Dias_Cama)}</td>
+                        <td class="py-3 px-4 text-gray-700">${escapeHtml(staffList)}</td>
+                        <td class="py-3 px-4 text-gray-700">
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="clientes-edit-row px-3 py-1 text-xs rounded border border-gray-300 hover:bg-gray-50" data-id="${escapeHtml(item.ID_Paciente)}">Editar</button>
+                                <button type="button" class="clientes-delete-row px-3 py-1 text-xs rounded border border-red-300 text-red-700 hover:bg-red-50" data-id="${escapeHtml(item.ID_Paciente)}">Eliminar</button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             })
@@ -288,6 +308,56 @@
         return Array.isArray(payload?.records) ? payload.records : [];
     }
 
+    async function updateUserRecord(id, payload) {
+        const response = await fetch(`/api/usuarios/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data?.error || 'No se pudo actualizar el usuario.');
+        }
+        return data;
+    }
+
+    async function deleteUserRecord(id) {
+        const response = await fetch(`/api/usuarios/${id}`, {
+            method: 'DELETE'
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data?.error || 'No se pudo eliminar el usuario.');
+        }
+        return data;
+    }
+
+    function applyClientesFiltersAndRender() {
+        const from = $('clientes-filter-from')?.value || '';
+        const to = $('clientes-filter-to')?.value || '';
+        const type = ($('clientes-filter-type')?.value || '').trim().toLowerCase();
+        const search = ($('clientes-filter-search')?.value || '').trim().toLowerCase();
+
+        clientesState.filteredRecords = clientesState.allRecords.filter((item) => {
+            const ingreso = String(item.Fecha_Ingreso || '').trim();
+            const tipo = String(item.Tipo_Usuario || '').trim().toLowerCase();
+            const target = `${String(item.Nombre_Completo || '').toLowerCase()} ${String(item.NIT_Cedula || '').toLowerCase()}`;
+
+            const matchFrom = !from || (ingreso && ingreso >= from);
+            const matchTo = !to || (ingreso && ingreso <= to);
+            const matchType = !type || tipo === type;
+            const matchSearch = !search || target.includes(search);
+
+            return matchFrom && matchTo && matchType && matchSearch;
+        });
+
+        renderClientesRows(clientesState.filteredRecords);
+    }
+
     function setDashboardClientesCount(count) {
         const el = $('dashboard-clientes-count');
         if (!el) return;
@@ -300,7 +370,7 @@
         if (body) {
             body.innerHTML = `
                 <tr>
-                    <td colspan="9" class="py-8 px-4 text-center text-gray-500">Cargando registros...</td>
+                    <td colspan="10" class="py-8 px-4 text-center text-gray-500">Cargando registros...</td>
                 </tr>
             `;
         }
@@ -308,12 +378,124 @@
         try {
             const records = await fetchUsers();
             setClientesStatus('', '');
-            renderClientesRows(records);
+            clientesState.allRecords = records;
+            applyClientesFiltersAndRender();
             setDashboardClientesCount(records.length);
         } catch (error) {
+            clientesState.allRecords = [];
+            clientesState.filteredRecords = [];
             renderClientesRows([]);
             setClientesStatus('error', 'No se pudo actualizar la tabla de clientes. Verifica que estés ejecutando: python server.py');
         }
+    }
+
+    function setClientesEditError(message) {
+        const el = $('clientes-edit-error');
+        if (!el) return;
+        if (!message) {
+            el.classList.add('hidden');
+            el.textContent = '';
+            return;
+        }
+        el.textContent = message;
+        el.classList.remove('hidden');
+    }
+
+    function openClientesEditModal(record) {
+        clientesState.editingRecord = record;
+        $('clientes-edit-id').value = record.ID_Paciente || '';
+        $('clientes-edit-name').value = record.Nombre_Completo || '';
+        $('clientes-edit-email').value = record.Email || '';
+        $('clientes-edit-tax').value = record.NIT_Cedula || '';
+        $('clientes-edit-user-type').value = record.Tipo_Usuario || 'Individual';
+        $('clientes-edit-admission').value = record.Fecha_Ingreso || '';
+        $('clientes-edit-discharge').value = record.Fecha_Alta || '';
+        $('clientes-edit-diagnosis').value = record.Diagnostico_Principal || '';
+        $('clientes-edit-procedure').value = record.Procedimiento_Realizado || '';
+        $('clientes-edit-room').value = record.Tipo_Habitacion || '';
+        $('clientes-edit-bed-days').value = record.Dias_Cama || '0';
+        setClientesEditError('');
+        $('clientes-edit-modal')?.classList.remove('hidden');
+    }
+
+    function closeClientesEditModal() {
+        $('clientes-edit-modal')?.classList.add('hidden');
+        setClientesEditError('');
+        clientesState.editingRecord = null;
+    }
+
+    function validateClientesEditPayload(payload) {
+        const required = [
+            'Fecha_Ingreso',
+            'Fecha_Alta',
+            'Diagnostico_Principal',
+            'Procedimiento_Realizado',
+            'Tipo_Habitacion',
+            'Dias_Cama',
+            'Insumos_Usados',
+            'Equipo_Usado',
+            'Tipo_Usuario',
+            'Nombre_Completo',
+            'Email',
+            'NIT_Cedula'
+        ];
+
+        const missing = required.filter((key) => !String(payload[key] || '').trim());
+        if (missing.length > 0) {
+            return `Completa los campos obligatorios: ${missing.join(', ')}`;
+        }
+
+        if (!EMAIL_REGEX.test(String(payload.Email || '').trim())) {
+            return 'Email inválido.';
+        }
+
+        const admissionDate = parseDate(payload.Fecha_Ingreso);
+        const dischargeDate = parseDate(payload.Fecha_Alta);
+        if (!admissionDate || !dischargeDate) {
+            return 'Fechas inválidas.';
+        }
+
+        if (admissionDate >= dischargeDate) {
+            return 'Fecha_Ingreso debe ser menor a Fecha_Alta.';
+        }
+
+        const bedDays = Number(payload.Dias_Cama);
+        if (!Number.isInteger(bedDays) || bedDays < 0) {
+            return 'Dias_Cama debe ser entero mayor o igual a 0.';
+        }
+
+        const diff = getDiffDays(admissionDate, dischargeDate);
+        if (bedDays > diff) {
+            return `Dias_Cama no puede ser mayor a ${diff}.`;
+        }
+
+        const taxId = String(payload.NIT_Cedula || '').trim();
+        if (!/^\d{6,10}$/.test(taxId)) {
+            return 'NIT/Cédula debe tener solo números (6-10 dígitos).';
+        }
+
+        return '';
+    }
+
+    function buildClientesEditPayload() {
+        const original = clientesState.editingRecord || {};
+        return {
+            Fecha_Ingreso: ($('clientes-edit-admission')?.value || '').trim(),
+            Fecha_Alta: ($('clientes-edit-discharge')?.value || '').trim(),
+            Diagnostico_Principal: ($('clientes-edit-diagnosis')?.value || '').trim(),
+            Procedimiento_Realizado: ($('clientes-edit-procedure')?.value || '').trim(),
+            Tipo_Habitacion: ($('clientes-edit-room')?.value || '').trim(),
+            Dias_Cama: ($('clientes-edit-bed-days')?.value || '').trim(),
+            Insumos_Usados: String(original.Insumos_Usados || '').trim() || 'No especificado',
+            Equipo_Usado: String(original.Equipo_Usado || '').trim() || 'No especificado',
+            Personal_Necesario: Array.isArray(original.Personal_Necesario) && original.Personal_Necesario.length > 0
+                ? original.Personal_Necesario
+                : [{ category: 'Médico general', quantity: 1 }],
+            Tipo_Usuario: ($('clientes-edit-user-type')?.value || '').trim(),
+            Nombre_Completo: ($('clientes-edit-name')?.value || '').trim(),
+            Email: ($('clientes-edit-email')?.value || '').trim(),
+            NIT_Cedula: ($('clientes-edit-tax')?.value || '').trim()
+        };
     }
 
     function validateForm(formEl) {
@@ -888,6 +1070,10 @@
         const clientesRefreshBtn = $('clientes-refresh');
         const importBtn = $('rc-import-btn');
         const importFileInput = $('rc-import-file');
+        const clientesTableBody = $('clientes-table-body');
+        const clientesEditModal = $('clientes-edit-modal');
+        const clientesEditCancel = $('clientes-edit-cancel');
+        const clientesEditSave = $('clientes-edit-save');
 
         if (!formEl) return;
 
@@ -945,6 +1131,86 @@
                 refreshClientesTable();
             });
         }
+
+        ['clientes-filter-from', 'clientes-filter-to', 'clientes-filter-type'].forEach((id) => {
+            const input = $(id);
+            if (!input) return;
+            input.addEventListener('change', () => {
+                applyClientesFiltersAndRender();
+            });
+        });
+
+        const clientesSearch = $('clientes-filter-search');
+        if (clientesSearch) {
+            clientesSearch.addEventListener('input', () => {
+                applyClientesFiltersAndRender();
+            });
+        }
+
+        if (clientesTableBody) {
+            clientesTableBody.addEventListener('click', async (event) => {
+                const target = event.target;
+                if (!(target instanceof HTMLElement)) return;
+
+                const editBtn = target.closest('.clientes-edit-row');
+                if (editBtn instanceof HTMLElement) {
+                    const id = String(editBtn.dataset.id || '');
+                    const record = clientesState.filteredRecords.find((item) => String(item.ID_Paciente) === id);
+                    if (record) {
+                        openClientesEditModal(record);
+                    }
+                    return;
+                }
+
+                const deleteBtn = target.closest('.clientes-delete-row');
+                if (deleteBtn instanceof HTMLElement) {
+                    const id = String(deleteBtn.dataset.id || '');
+                    if (!id) return;
+
+                    const confirmed = window.confirm('¿Seguro que deseas eliminar este cliente?');
+                    if (!confirmed) return;
+
+                    try {
+                        await deleteUserRecord(id);
+                        setClientesStatus('success', 'Cliente eliminado correctamente.');
+                        await refreshClientesTable();
+                    } catch (error) {
+                        setClientesStatus('error', error.message || 'No se pudo eliminar el cliente.');
+                    }
+                }
+            });
+        }
+
+        clientesEditCancel?.addEventListener('click', () => {
+            closeClientesEditModal();
+        });
+
+        clientesEditModal?.addEventListener('click', (event) => {
+            if (event.target === clientesEditModal) {
+                closeClientesEditModal();
+            }
+        });
+
+        clientesEditSave?.addEventListener('click', async () => {
+            const userId = $('clientes-edit-id')?.value || '';
+            if (!userId) return;
+
+            const payload = buildClientesEditPayload();
+            const validationError = validateClientesEditPayload(payload);
+            if (validationError) {
+                setClientesEditError(validationError);
+                return;
+            }
+
+            try {
+                await updateUserRecord(userId, payload);
+                closeClientesEditModal();
+                setClientesStatus('success', 'Cliente actualizado correctamente.');
+                await refreshClientesTable();
+            } catch (error) {
+                setClientesEditError(error.message || 'No se pudo guardar la edición.');
+            }
+        });
 
         if (importBtn && importFileInput) {
             importBtn.addEventListener('click', () => {
